@@ -14,6 +14,9 @@
 #   `Mamba env create` with name inside default YAML (environment.yml):
 #   $ conda-intel-env.sh mamba env create
 
+# Bash strict mode
+set -euo pipefail
+
 # Create a new Intel-based Conda environment
 CONDA_SUBDIR=osx-64 "$@"
 
