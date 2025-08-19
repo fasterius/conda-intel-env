@@ -23,16 +23,16 @@ if [ $? -gt 0 ]; then
 fi
 
 # Get the name of the environment from the command
-ENV_NAME=$(echo $@ | tr ' ' '\n' | grep -A1 "\-n\|\-\-name\|\-p\|\-\-prefix") \
-    && ENV_NAME=$(echo $ENV_NAME | cut -d ' ' -f 2)
+ENV_NAME=$(echo "$@" | tr ' ' '\n' | grep -A1 "\-n\|\-\-name\|\-p\|\-\-prefix") \
+    && ENV_NAME=$(echo "$ENV_NAME" | cut -d ' ' -f 2)
 
 # Get the name of the environment from an environment YAML file if neither name
 # nor prefix was specified in the command
 if [ $? -eq 1 ]; then
 
     # Get environment YAML name from command
-    ENV_YAML=$(echo $@ | tr ' ' '\n' | grep -A1 "\-f\|\-\-file") \
-        && ENV_YAML=$(echo $ENV_YAML | cut -d ' ' -f 2)
+    ENV_YAML=$(echo "$@" | tr ' ' '\n' | grep -A1 "\-f\|\-\-file") \
+        && ENV_YAML=$(echo "$ENV_YAML" | cut -d ' ' -f 2)
 
     # Use default environment YAML name if command does not specify it
     if [ $? -eq 1 ]; then
@@ -40,17 +40,17 @@ if [ $? -eq 1 ]; then
     fi
 
     # Get the environment name from the environment YAML
-    ENV_NAME=$(head -1 $ENV_YAML | cut -d ' ' -f 2)
+    ENV_NAME=$(grep "^name:" "$ENV_YAML" | cut -d ' ' -f 2)
 fi
 
 # Get the full path of the environment, so that it may be activated in the same
 # way regardless of whether it was created using a name or a prefix
 ENV_PATH=$(conda env list \
-    | grep $ENV_NAME \
+    | grep "$ENV_NAME" \
     | tr -s ' ' \
     | cut -d ' ' -f 2)
 
 # Configure subsequent Conda commands to use Intel-based packages
-conda activate $ENV_PATH
+conda activate "$ENV_PATH"
 conda config --env --set subdir osx-64
 conda deactivate
